@@ -1,5 +1,17 @@
 # Vudgio · Change Log (English)
 
+## Unreleased · 2026-11-27 — The render gate gains a router: no browser, static tier
+
+> Basis: voyage card github-mirror-skills-refit-p1 — structural-analogy survey and graceful-degradation refit (2026-11-27).
+
+- **Gap**: the mechanical gate had two tiers — `take_shots.mjs` opens a real browser and measures what is actually on screen, while `glass_audit.py` / `motion_audit.py` read source and measure the declarations themselves. There was no router between them: with no browser the render tier simply failed to start, and the static tier was never picked up automatically.
+- **New `scripts/gate_router.py`**: probes `node` plus a browser (`CHROME_PATH` → platform defaults → PATH, the same order as `findChrome()`). Both present → render tier; either missing → static tier, with one line in the report saying "enhancement not enabled: missing X" and the five `RENDER_ONLY` items listed one by one under `lost`.
+- **One set of truth**: both tiers emit only gate name, exit code and last summary line. The static tier never produces a number that only the render tier can measure — no overflow readings, no console-error counts.
+- **Single-file targets run isolated**: `motion_audit.py` takes `--root` and walks a directory, so pointing it at the target's directory attributes a sibling file's findings to the target. A single-file target is copied into a temporary directory before the scan.
+- **Three outcomes reported apart**: `pass` / `findings` / `incomplete` — "could not run" never impersonates "found something".
+- **What is lost**: horizontal overflow, console errors and failed images, the rendered result of undersized type / tight leading / translucent text, dialog overflow and input zoom, and measured motion frames. None of these exist in source.
+- **Untouched**: the existing 18 test files, `take_shots.mjs` itself, and the CI `quality-gate` aggregate job.
+
 ## v0.39.6 · 2026-11-25 — Motion parameters become a token layer (with the 0.39.4/0.39.5 prose rules now public)
 
 - `scripts/emit_tokens.py`: `theme.css` (Tailwind v4 `@theme`) now carries `--ease-out` / `--ease-in-out` / `--ease-drawer` next to the colour ramp. In v4 the `ease-*` utilities read from the `--ease-*` namespace, so `class="ease-out"` and `var(--ease-out)` resolve to the same curve — with the namespace in place there is no excuse for picking a curve on the spot.
