@@ -22,7 +22,7 @@ class GateRouter(unittest.TestCase):
     def test_self_test_has_teeth(self):
         r = subprocess.run(
             [sys.executable, str(SCRIPTS / "gate_router.py"), "--self-test"],
-            capture_output=True, text=True, encoding='utf-8', timeout=120,
+            capture_output=True, text=True, encoding="utf-8", timeout=120,
         )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
@@ -83,7 +83,7 @@ class GateRouter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             r = subprocess.run(
                 [sys.executable, str(SCRIPTS / "gate_router.py"), str(Path(td) / "nope.html")],
-                capture_output=True, text=True, encoding='utf-8', timeout=120,
+                capture_output=True, text=True, encoding="utf-8", timeout=120,
             )
             self.assertEqual(r.returncode, 2)
 

@@ -126,7 +126,7 @@ python3 scripts/emit_tokens.py --base '#0f7b6c' --name brand --out tokens/ --ext
 python3 scripts/emit_tokens.py --grey --temperature cool --name neutral --out tokens/
 ```
 
-脚本名 `scripts/emit_tokens.py` 与参数 `--base` / `--name` / `--out` / `--extended` / `--grey` / `--temperature` 不得改动。写出 `tokens.css`（CSS 变量 + 动效令牌）、`theme.css`（Tailwind v4 `@theme`）、`tokens.json`、`DESIGN.md`（配色/字体/字号/圆角/间距五要素）。输出文件名不得改动。基色必须是项目真色，⛔ 拿示例色当答案。（⛔ 禁令）
+脚本名 `scripts/emit_tokens.py` 与参数 `--base` / `--name` / `--out` / `--extended` / `--grey` / `--temperature` 不得改动。写出 `tokens.css`（CSS 变量 + 动效令牌）、`theme.css`（Tailwind v4 `@theme`）、`tokens.json`、`DESIGN.md`（配色/字体/字号/圆角/间距五要素 + 组件基线 + 未定与缺口两节，见下文「落盘与说话」）。输出文件名不得改动。基色必须是项目真色，⛔ 拿示例色当答案。（⛔ 禁令）
 
 ## 对比度门
 
@@ -185,6 +185,10 @@ python3 scripts/audit_palette.py --palette palette.json --json       # 角色板
 ## 落盘与说话
 
 - 令牌写进项目正式位置（CSS 变量或 `@theme`），`DESIGN.md` 跟代码同目录。文件名 `DESIGN.md` 不得改动。
+- `DESIGN.md` 里有两节是**给下一个接手的人**写的，不是给本次交付写给客户看的：
+  - **组件基线**：按钮、次按钮、行内链接、输入框、卡片各自的圆角／高度／内距／字号／配色角色。每一格必须是**令牌名**（`--color-brand-600` 这种），⛔ 把十六进制硬抄进表里——抄了就与色阶脱钩，改色重跑时表里的值不动，读者会以为那才是真值。圆角取圆角刻度、高度取间距刻度，⛔ 40.5 这种刻度外的数。
+  - **未定与缺口**：上面没覆盖到的（字体族、三态、动效降级、图标尺寸这类）逐条明写。**补齐一条删一条**；⛔ 用「按需」两个字糊过去——那读起来像已经定了，下一个人照它做就会各自现场编。
+- 这两节是判据不是排版：`tests/test_emit_tokens.py` 会核「两节都在」＋「组件行都指回令牌名」＋「表里没有硬抄的十六进制」＋「写出来的令牌名在 `tokens.css` 里都查得到（悬空引用 0）」。
 - 本次生成的、降级取默认的、沿用既有的，三种情况在交付说明里各写一句——读者要能判断哪个值可信。
 - 与 design-taste-frontend 的三个强度旋钮（dials）不混用：那套管风格强度，本卷管值从哪来。（库名 `design-taste-frontend` 不改）
 

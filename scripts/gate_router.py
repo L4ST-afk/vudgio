@@ -143,13 +143,13 @@ def run_static(target: Path) -> list:
                 isolated = Path(td) / target.name
                 shutil.copy2(target, isolated)
                 argv = [sys.executable, str(path), "--root", td]
-                r = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8', timeout=180)
+                r = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", timeout=180)
         elif takes == "root":
             argv = [sys.executable, str(path), "--root", str(target)]
-            r = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8', timeout=180)
+            r = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", timeout=180)
         else:
             argv = [sys.executable, str(path), str(target)]
-            r = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8', timeout=180)
+            r = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", timeout=180)
         tail = (r.stdout or r.stderr or "").strip().splitlines()
         results.append((script, r.returncode, tail[-1] if tail else ""))
     return results
@@ -162,7 +162,7 @@ def run_rendered(target: Path, shots_out: Path) -> tuple:
         return 2, "take_shots.mjs 不在盘"
     r = subprocess.run(
         [shutil.which("node") or "node", str(script), str(target), "--out", str(shots_out)],
-        capture_output=True, text=True, encoding='utf-8', timeout=600,
+        capture_output=True, text=True, encoding="utf-8", timeout=600,
     )
     tail = (r.stdout or r.stderr or "").strip().splitlines()
     return r.returncode, tail[-1] if tail else ""

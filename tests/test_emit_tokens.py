@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""emit_tokens.py 的判据回归：色阶阶梯顺序、500 等于基色、四份产物齐全。"""
+"""emit_tokens.py 的判据回归：色阶阶梯顺序、500 等于基色、四份产物齐全、DESIGN.md 两节齐全且引用不悬空。"""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -63,6 +64,35 @@ class TestEmit(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         css = open(os.path.join(self.out, "tokens.css"), encoding="utf-8").read()
         self.assertIn("--color-neutral-500:", css)
+
+    def test_design_md_sections(self):
+        """DESIGN.md 必带「组件基线」「未定与缺口」两节：缺了等于把取数留给下一个人现场编。"""
+        rc, out = run("--base", "#0f7b6c", "--out", self.out, "--extended")
+        self.assertEqual(rc, 0, out)
+        md = open(os.path.join(self.out, "DESIGN.md"), encoding="utf-8").read()
+        for sec in ("## 8 组件基线", "## 9 未定与缺口"):
+            self.assertIn(sec, md)
+        # 组件基线每行都要指回令牌名，⛔ 把十六进制硬抄进表里（抄了就与色阶脱钩）
+        sec8 = md.split("## 8")[1].split("## 9")[0]
+        # 组件行＝首列带中文括注的行（表头与分隔行不匹配这个形状）
+        rows = [ln for ln in sec8.splitlines()
+                if re.match(r"^\| [a-z][a-z-]*（", ln)]
+        self.assertGreaterEqual(len(rows), 5, rows)
+        for ln in rows:
+            self.assertRegex(ln, r"^\| [a-z-]+（")
+            self.assertRegex(ln, r"`--color-brand-\d{2,3}`",
+                             "组件行没指回令牌：%s" % ln)
+        self.assertNotRegex(sec8, r"#[0-9a-f]{6}", "组件基线里不许硬抄十六进制色值")
+
+    def test_design_md_refs_resolve(self):
+        """DESIGN.md 里写出来的 `--color-<name>-<stop>` 必须真在 tokens.css 存在（悬空引用＝0）。"""
+        rc, out = run("--base", "#0f7b6c", "--out", self.out, "--extended")
+        self.assertEqual(rc, 0, out)
+        md = open(os.path.join(self.out, "DESIGN.md"), encoding="utf-8").read()
+        css = open(os.path.join(self.out, "tokens.css"), encoding="utf-8").read()
+        refs = set(re.findall(r"--color-[a-z0-9]+-\d{2,3}", md))
+        dangling = sorted(r for r in refs if ("%s:" % r) not in css)
+        self.assertEqual(dangling, [], "DESIGN.md 悬空令牌：%s" % dangling)
 
     def test_json_only_writes_nothing(self):
         rc, out = run("--base", "#eab308", "--json")
