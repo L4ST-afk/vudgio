@@ -6,6 +6,10 @@ Chinese name 浮龟 (fú guī), Latin name *Vudgio* — the turtle that stays pu
 
 <img src="docs/cover.jpg" alt="浮龟 Vudgio — hexagonal-scale ground, a yellow-green facet at centre, VUDGIO at lower left; inscription: the turtle stays still until the water rises and the form is discerned" width="720">
 
+> **In one line**: End-to-end interface design for an AI agent — set direction, produce contrasts, build the UI, review screenshots, deliver.
+> **When you need it**: You must go from "what should this feel like" to a deliverable that survives a blind review.
+> **Start here**: the command table in `SKILL.md`; routing in `references/routing.md`.
+
 ## Install
 
 Unzip the package (unzip it anywhere), then move the whole `vudgio/` folder into your agent's skills directory — the skills root your host scans. Verify with:
