@@ -10,6 +10,8 @@ __pycache__/
 # 截图／录屏产物：`take_shots.mjs` 一条命令即可重跑（命令在 README），
 # 体积随视口与录制数线性涨，⛔ 不入库；评审证据要留就放任务目录。
 demo/shots/
+# gate_router.py 默认把渲染档产物落在运行目录的 shots/，同样是可重跑产物。
+shots/
 
 # Python/Node 发布常见排除
 .venv/

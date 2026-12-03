@@ -6,6 +6,10 @@
 
 <img src="docs/cover.jpg" alt="浮龟 Vudgio — 六边鳞格底、中央一颗黄绿棱石、左下 VUDGIO；题诗「龟伏于器，水未至不动，型未辨不发」" width="720">
 
+> **一句话**：给 AI agent 的界面设计总承包——定方向、出对比、写界面、收图复核、交付。
+> **什么时候用**：要从「想要什么感觉」走到一份能过盲审的界面交付件。
+> **先看**：`SKILL.md` 的命令表；路由在 `references/routing.md`。
+
 ## 安装
 
 解压后把 `vudgio/` 整个目录移进你所用 agent 的 `skills` 目录（宿主扫描技能的那个文件夹）。自证：
@@ -37,11 +41,11 @@ python3 scripts/selftest.py          # 期望 PASS，退出码 0
 
 ## 目录
 
-- `SKILL.md`：定位、四型、13 条命令、七步主流程、交付前的检查、60 份参考文档的索引（在 `references/index.md`）、篇幅预算
+- `SKILL.md`：定位、四型、13 条命令（含 `gate_router.py` 渲染能力自检）、七步主流程、交付前的检查、61 份参考文档的索引（在 `references/index.md`）、篇幅预算
 - `references/`：五十余份专项判据，按命令先读几份、按问题顺带查，不要求通读；新增 `routing` / `craft-floor` / `tokens` / `build-recipes` / `type-and-polish` / `interaction-feel` / `review-rubric`
-- `scripts/`：对比页生成、截图、素材检索、图片处理，以及 `check_contrast.py`（WCAG 门）、`emit_tokens.py`（色阶 + 令牌导出）、`spring_to_linear.py`（弹簧 k/c → CSS `linear()` 曲线；也可 `--target 200 --overshoot 8` 从想要的时长反解）、`clip_audit.js`（阴影裁切审计，贴进浏览器执行，判据 `cut === 0`）
+- `scripts/`：对比页生成、截图、素材检索、图片处理，以及 `check_contrast.py`（WCAG 门）、`emit_tokens.py`（色阶 + 令牌导出）、`spring_to_linear.py`（弹簧 k/c → CSS `linear()` 曲线；也可 `--target 200 --overshoot 8` 从想要的时长反解）、`clip_audit.js`（阴影裁切审计，贴进浏览器执行，判据 `cut === 0`）、`gate_router.py`（判本机能不能渲图：有浏览器走渲染档、没有就退静态档并自报缺哪几件）
 - `demo/`：`index.html`（自我示范页：三处动效、生硬版对照开关、减少动态效果开关）与从它录出来的 `motion-demo.gif`
-- `tests/`：`cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_clip_audit test_build_explorer test_prep_image test_take_shots -q`（18 件；`test_take_shots` 需本机浏览器，最慢）
+- `tests/`：`cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q`（19 件；`test_take_shots` 需本机浏览器，最慢）
 
 ## 动效长什么样
 

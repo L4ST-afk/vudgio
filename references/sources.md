@@ -3,6 +3,18 @@
 > 归属：约束满足闭环 · 第 1 步「采集约束」与第 2 步「定达成判据」的来源登记。
 > 本索引登记本 skill 各判据的出处、取用边界与处理方式，供写「可机判的达成判据」时溯源；它不是设计灵感库，也不给界面定基调。
 
+## 目录
+
+- [核心机制与工程方案对照表](#核心机制与工程方案对照表)
+- [最佳实践与维护规约](#最佳实践与维护规约)
+- [方法来源：约束满足轴](#方法来源约束满足轴)
+- [2026-11-14 新增判据来源](#2026-11-14-新增判据来源)
+- [2026-11-14 第三波：两份私有工作法与单文件规格](#2026-11-14-第三波两份私有工作法与单文件规格)
+- [2026-11-24 新增来源（软链，不内化）](#2026-11-24-新增来源软链不内化)
+- [2026-11-25 动效工具指针（只登记入口，⛔ 内化用法）](#2026-11-25-动效工具指针只登记入口内化用法)
+- [2026-11-28 UI Arc 组件 catalog](#2026-11-28-ui-arc-组件-catalog逐项遍历freepro-分级处理)
+- [2026-11-30 Kubai Icons 图标库](#2026-11-30-kubai-icons-图标库补齐缺图标时的指针)
+
 ## 核心机制与工程方案对照表
 
 | 规范 ID | 核心工程领域 | 可判约束与阈值 | 执行器与验收边界 |
@@ -91,3 +103,45 @@
 
 **为什么只登记**：这条清单里前两件本卷早就有判据（GSAP 是合格 fallback、Lenis 只算手感），真正新增的只有「React 栈去哪找现成片段」这一个取材入口。⛔ 因为多了三个链接就放松「原生优先、一上手就上库」的禁令；⛔ 为用某段片段而给项目新增第二套动画运行时。
 
+---
+
+## 2026-11-28 UI Arc 组件 catalog（逐项遍历，free／Pro 分级处理）
+
+> 本组为 [动效](motion.md)「UI Arc 差集与冲突裁决」与遍历账 `internal-reviews/UIARC-COMPONENT-TRAVERSAL.md` 的来源登记。每项来源单独立条，写明 free／Pro 的不同处理。Arc 参数只作来源证据，⛔ 不覆盖浮龟现有令牌；未本机实测的观感标「待真机复核」。
+
+| 来源 | URL／路径 | 取用 | 许可／处理 |
+|---|---|---|---|
+| UI Arc 官方 catalog 索引（free） | `https://uiarc.dev/r/catalog.json`，generatedAt `2026-11-27T14:53:35.434Z` | 逐项读 122 个 free component 的 motion／accessibility／responsive／performance／whenToUse／whenNotToUse／aiNotes，作机制核验与差集证据 | 公开机器索引；free 项另可读公开 markdown。只取机制与理念，⛔ 不整段复制文案或源码 |
+| UI Arc 官方 catalog 索引（Pro） | 同上，134 个 `tier=pro` 项 | **只读** catalog 公开说明字段，提炼机制理念（共享指示、尺寸 morph、rAF 清理、就地确认等） | Pro：⛔ 不重建源码、不绕 token／登录／访问控制、不复制或改写其源码；只登记理念与来源证据 |
+| UI Arc 官方 motion skill | `https://uiarc.dev/r/skills/arc/motion.md` | spring.smooth／snappy／morph 的「报告状态零过冲、小生命感只给反馈」理念；stagger 总量 <0.4s；blur 仅短暂交叉淡化 | 公开说明；参数只作证据，与浮龟 <300ms／零过冲／glass blur ≤12px 冲突时按浮龟现值，逐项裁决见 motion.md |
+| UI Arc 官方 accessibility skill | `https://uiarc.dev/r/skills/arc/accessibility.md` | 键盘焦点环统一、语义、状态 `role=status`／`aria-live`、reduced-motion、对比度边界 | 公开说明；与浮龟 interaction-feel 键盘路径一致，只作互证，不搬其组件实现 |
+| UI Arc 官方 responsive skill | `https://uiarc.dev/r/skills/arc/responsive.md` | 390／768／1024／1440 断点、hover 仅增强、手势有按钮路径、输入框 16px 防 iOS 缩放 | 公开说明；只取可判边界，⛔ 不内化其断点令牌 |
+| UI Arc 官方 composition skill | `https://uiarc.dev/r/skills/arc/composition.md` | 「⛔ 不 remount 动画元素、key 稳定、不在 render 内定义组件」→ 浮龟「保持挂载避免动画重启」判据 | 公开说明；只取工程约束，⛔ 不搬 React 实现 |
+| UI Arc 组件公开 markdown 页 | `https://uiarc.dev/components/<id>/markdown`（逐项 URL 见遍历账） | 抽查 free 项（button、button-group、animated-counter、bottom-sheet、confirm-morph 等）交叉核对 catalog 字段 | free：可读公开 markdown 作机制核验；Pro：⛔ 不取 registry 源码（Pro 项无 registry URL），仅 catalog 公开字段 |
+
+**取用纪律**：本组只把「机制＋可判边界＋来源证据」写进浮龟现有卷（motion.md／interaction-feel.md／components-motion.md），⛔ 不新建平行卷、⛔ 不把 React／Motion／shadcn 变成浮龟硬依赖、⛔ 不复制 Arc 整套令牌。采纳／不采纳计数与九类差集见 motion.md；逐项 256 行留账见遍历账。
+
+---
+
+## 2026-11-30 Kubai Icons 图标库（补齐缺图标时的指针）
+
+> 本组为 [craft-floor.md](craft-floor.md)「三条不可协商」第 2 条与 [02 基础组件](02-primitive-components.md) 里图标相关条目的取材入口。**只补「缺图标去哪找」，⛔ 不放松「一个产品一套图标、⛔ 混库」。** 它**不是默认入口**：确认项目自有图形覆盖不了，才走到这一节。
+
+| 来源 | URL／路径 | 取用 | 许可／处理 |
+|---|---|---|---|
+| Kubai Icons 图标库 | 库 `https://icons.kubai.design/`｜仓库 `https://github.com/kubai087/kubai-icons`｜许可 `https://icons.kubai.design/license/` | 在 brief 明确要图标、而项目自有图形不足以覆盖时（**必需前提，见下「取用纪律」第 1 条**），作**统一风格缺图标的补齐源**；四种形态（layered／two-tone／line／solid）任选**一套**贯穿全站 | **图标与四个包（`kubai-icons`／`-react`／`-vue`／`-static`）MIT**，可商用、可改、可再分发，须随源码保留版权声明；⛔ **网站本体 all rights reserved**（代码、文案、版式不得复制或再托管）；**skill 走单列的 Kubai Icons License（source-available）**，与本库无关，⛔ 不取 |
+| 按 URL 取单枚（免装包） | `https://icons.kubai.design/api/icon/<名>.svg?color=<6位hex>&variant=color\|soft&badge=<semantic\|hex>&size=<16–2048>` | 单文件交付、无构建步骤、agent 直取时的首选入口；样式色一句 `color=` 就能跟产品强调色走 | 参数越界回 400（`size=8`、`color=zzz`、未知 `variant` 实测均 400），扩展名不可省（无 `.svg` 回 404），故 ⛔ 手拼 URL 后不回读 |
+| 静态包与元数据 | jsDelivr `https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg/<名>.svg`；元数据 `.../@0/icons.json`（2026-11-30 实测 3,078 条，字段 `name`／`category`／`tags`／`since`） | 要 icon 名清单与分类、或要锁版本离线留档时走这里；`@0` 是浮动主版本，要长期可复现的地址写死精确版本 | 同上 MIT；**元数据 3,078 条 ≠ 站点自述 5,318 枚**（后者含四套风格变体），报数前先说明口径 |
+
+**取用纪律（与「三条不可协商」第 2 条同一把尺）**：
+
+1. **先查有没有自己的**：能用项目既有图形、字符或编号解决的，⛔ 引第三方库。混库是这条纪律的头号破口——同一屏里出现两种描边端点，比缺图更糟。
+2. **取回的是文件，不是运行时**：`kubai-icons-react` 这类包会带进一套动画运行时；本库「原生优先、⛔ 一上手就上库」的取向不变，**默认取 SVG 单体（`api/icon/*.svg` 或 `svg/` 目录）**，要动画先问四问（见 [motion.md](motion.md)），过了才考虑装包。
+3. **色值不照抄**：图标一律按产品令牌着色（`color=` 传令牌解析出的十六进制，或干脆自己改 `fill`），⛔ 用它的默认 `#5393FF` 当主题色；⛔ 因为它的四色调色板好看就改产品配色。
+4. **画布有外扩留白**：文件 `viewBox` 是 `-2.5 -5.5 36 36`，为投影预留了边距，**要 24px 的视觉尺寸就把文件渲染成 28px**，否则看起来比同排图标小一号。
+5. **只当图标用**：两色渐变、徽标变体都算**状态表达**，⛔ 当装饰铺满页面；一个界面里徽标只用于确实存在的状态（未读、告警），⛔ 为了热闹加。
+6. **不许拿它当「有出处」的证据**：它的风格是它的判据，不是本库判据。引用时只写「图标取自 Kubai Icons（MIT）」，⛔ 把它写成设计决策的依据。
+
+**为什么只给指针**：这个库的价值是「缺图标时有同一套描边语言可补」，而不是一套要内化的设计系统；它的四套风格本身与浮龟「一个产品一套图标语法」的判断无关——那是产品定的事。故登记入口与四条硬边界，视觉仍自写。
+
+**未验**：本机未在真实项目里做过「按它补齐十个图标、与自绘图标同屏」的观感复核；上面第 4 条的外扩换算按官方静态文档所述与实测 `viewBox` 推算，⛔ 未在浏览器渲染比对。真给项目用了，把「同屏混排是否协调」一条实测记到这里。

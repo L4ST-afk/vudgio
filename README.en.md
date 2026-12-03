@@ -6,6 +6,10 @@ Chinese name 浮龟 (fú guī), Latin name *Vudgio* — the turtle that stays pu
 
 <img src="docs/cover.jpg" alt="浮龟 Vudgio — hexagonal-scale ground, a yellow-green facet at centre, VUDGIO at lower left; inscription: the turtle stays still until the water rises and the form is discerned" width="720">
 
+> **In one line**: End-to-end interface design for an AI agent — set direction, produce contrasts, build the UI, review screenshots, deliver.
+> **When you need it**: You must go from "what should this feel like" to a deliverable that survives a blind review.
+> **Start here**: the command table in `SKILL.md`; routing in `references/routing.md`.
+
 ## Install
 
 Unzip the package (unzip it anywhere), then move the whole `vudgio/` folder into your agent's skills directory — the skills root your host scans. Verify with:
@@ -37,11 +41,11 @@ It writes pages, components, motion and design assets directly (tokens, icons, p
 
 ## Layout
 
-- `SKILL.md` — positioning, four modes, 13 commands, seven-step flow, delivery gate, index of 60 volumes (volume index in `references/index.md`), size budget
+- `SKILL.md` — positioning, four modes, 13 commands, seven-step flow, delivery gate, index of 61 volumes (volume index in `references/index.md`), size budget
 - `references/` — fifty-odd volumes of specific criteria, loaded per command and per problem, never end to end; new: `routing`, `craft-floor`, `tokens`, `build-recipes`, `type-and-polish`, `interaction-feel`, `review-rubric`
 - `scripts/` — comparison board, screenshots, media curation, image processing, plus `check_contrast.py` (WCAG gate), `emit_tokens.py` (ramp generation and token export), and `spring_to_linear.py` (spring k/c → CSS `linear()` curve, or `--target 200 --overshoot 8` to solve back from the duration you want), `clip_audit.js` (shadow-clipping audit to paste into the browser; gate is `cut === 0`)
 - `demo/` — `index.html` (the self-demo page: three motions, a hard-edged switch, a reduce-motion toggle) plus `motion-demo.gif` recorded from it
-- `tests/` — `cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_clip_audit test_build_explorer test_prep_image test_take_shots -q` (18 modules; `test_take_shots` needs a local browser and is the slow one)
+- `tests/` — `cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q` (19 modules; `test_take_shots` needs a local browser and is the slow one)
 
 ## Seeing the motion
 
