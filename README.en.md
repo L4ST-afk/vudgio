@@ -1,6 +1,6 @@
 [中文](README.md) · English
 
-# 浮龟 Vudgio
+# Vudgio (浮龟)
 
 Chinese name 浮龟 (fú guī), Latin name *Vudgio* — the turtle that stays put until the water arrives. Package and directory names both use `vudgio`; search either 浮龟 or Vudgio.
 
