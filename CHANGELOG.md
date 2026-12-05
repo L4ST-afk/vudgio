@@ -1,5 +1,57 @@
 # 浮龟Vudgio 变更记录
 
+## 未发版｜2026-12-05 新卷 `references/notice-signal.md`（提示层信噪比，卷数 63→64）
+
+- **为什么补**：本库原有「减少交互阻断」「禁冗余说明」两条（`agent-interaction.md` 第六节），管的是弹窗与说明文字；**常驻提示**（告警条、横幅、状态徽章、读数卡）这一层没有判据。实拍反例：一个本地工作台的健康检查扫全量 147 张卡（含已终结卡与同目录簇），天天报「3 处撞坞（140 张卡，4303 对）」；同页两条 `warning` 只要配了那个席位就每次出现，用户两周学会无视。
+- **新增判据六节**：① 默认态配额＝0，异常时同屏动作类 ≤1，扫描集合只算「还可能出事」的；② 级别与位置正交，warning⛔ 常驻；③ 提示定价＝动作 ÷ 出现次数，答不出下一步就改读数；④ 读数与告警分栏、默认折叠；⑤ 可关＋TTL＋同内容 24h 不重复，刷新要保住展开态；⑥ 验收三查（数／指／位）。
+- **挂接**：`SKILL.md` D 判据行、`references/index.md` D 组、`agent-interaction.md` 第六节前留指针；两份 README 卷数 63→64。同族判据指回 `禅院塔 §2.463`。
+- **未发版**：不动 `metadata.version`，与本节其余未发版条目一同等发版时统一升。
+
+## 未发版｜2026-12-04 旁证记账（`realm-lingering-photo-p1`）：留白判据本地已有，本轮未动任何卷
+
+- **来由**：2026-12-01 一段个人审美随感（**非文论正本**），卡面把它列为**旁证**（F 组），⛔ 不作主落点。
+  四面账、六候选差集与冲突裁决的正文唯一在 `浮沙言Fluensand/references/realm-lingering-photo-p1.md`。
+- **差集结论：本地已有，不构成新增。** `references/01-design-tokens-and-foundations-2.md` 的
+  「留白层级三档」（2026-12-01 反哺，来源另一条视频）已经把留白写成**行为判据**——
+  判据是「有没有层级」（组件内＜组件间＜区块间），不是「有多少」；整页同一数值判不过。
+  素材侧的留白／观者发散落在这条判据的射程内，没有可补的增量。
+- **未采纳的另一面**：素材把「留白」与「更深一层」绑在一起，那是形容词；本库 `craft-floor.md` 已把
+  「采用留白建立呼吸感」这类无主语设计说明列为要逐条答「这句是给用户读的」的对象，⛔ 不需要新增。
+- **为什么不在 `references/` 加卷**：`tests/test_refs_toc.py::test_claimed_volume_count_matches_disk`
+  要求 README 宣称的卷数与盘上 `.md` 数一致，而两份 README 不在本卡 allowed_paths；
+  加一卷只会把既有红（宣称 62／盘上 63）推得更远。
+- **未动**：`SKILL.md`、`scripts/`、`assets/`、`references/` 全部卷、`tests/`。
+- **已知边界**：本条只是记账，⛔ 不构成对素材任何审美结论的背书；素材援引的文论概念未溯源，⛔ 未进本库判据。
+
+## 未发版｜2026-12-02 新增卷「Chime 四条机制落点」：从输入法工程借四条纪律，不借算法
+
+- **来由**：读 `tyrchen/chime`（本地 clone 2026-12-01 拉取，2026-12-02 实读 README 与目录清单，双许可 `MIT OR Apache-2.0`）。这个仓最值钱的不是 13ms 的拼音解码，而是四条工程纪律：快路径不许等慢路径、精排只在合法候选里做、剪层后必须重测、参数包按场景路由且判据本体不动。
+- **新增卷（`references/chime-ime-logic-concepts.md`）**：四条各一节，统一四段（外部机制／本 skill 哪条判据吸收／怎么判自己算做到／不适用边界），落点全部挂到既有物——主流程第 5–7 步、`04-touch-inputs-and-soft-keyboard.md` §三 字段类型表、`scripts/edge_audit.js` 的 `widthDrift`／`canvasMisfit`、`scripts/audit_palette.py` 角色色与 waivers、`scripts/emit_tokens.py` 令牌档位、`check_limits.py`／`selftest.py` 读数。
+- **新增研判账（`internal-reviews/chime-ime-logic-p1.md`）**：记素材来源与「真读到什么／没读什么」，并留下四条否决（语音链路、束搜索算法细节、`.chimesync` 同步、拷上游源码），否决理由写明归属越界。
+- **本地登记**：`references/index.md` D 判据组加一行，说明读取时机。
+- **未动**：`SKILL.md` 正文与 `allowed-tools`、`scripts/`、`assets/`、既有各卷判据。
+- **已知边界**：本卷只落文档、不改界面，四条落点判据尚未在真实页面取证（记「证据不足」，⛔ 不写成「过」）；`p50 = 13.1 ms` 等读数引自上游 README，未复测。
+- **已知红**：`tests/test_refs_toc.py` 的卷数宣称检查红（`README.md`／`README.en.md` 仍写 62，盘上 63）；两份 README 不在本卡 allowed_paths，另开卡修。`test_refs_auth`、`test_ci_coverage` 已跑绿；全量 discover 超时未跑完，不宣称全套绿。
+
+## 0.40.0｜2026-12-01 几何边界三判据＋转屏序列＋改动完整性护栏：从一次手机端改版的四个坑里提炼
+
+- **来由**：同一天在同一个页面上连修四条移动端 bug（翻牌宽度、标签栏高度、扫描线被滑走、右缘被圆弧削掉），全部是「容器边界与内容边界不是同一条线」。四条都不是读代码能看出来的：源码两侧都对，渲染出来差 19px；判据一直缺，是因为**只审了阴影裁切，没审内容裁切**，且**每个尺寸都重开一次页面，等于从没转过屏**。
+- **新增判据（`scripts/edge_audit.js` ＋ `references/geometry-edges.md`）**：`filletCut === 0`（内容角点不得落进容器圆角禁区）、`canvasMisfit.dw ≤ 1 && dh ≤ 1`（位图必须等于盒子×dpr）、`widthDrift === 0`（定宽元素两次采样不得抖）。三条都是纯几何内核，浏览器侧可直接粘进控制台；DOM 采集层与内核分开测。
+- **新增取证方式（`take_shots.mjs --rotate <尺寸,…>`）**：同一个页面上连续改 `setDeviceMetricsOverride`，每段截图＋几何快照，落 `rotate.json`；首尾同尺寸**不去重**（390→844→390 才测得到「转回来的那一次」）。`--rotate-watch <选择器>` 指定跨段必须定宽的元素。与 `--frames/--record/--motion/--entry/--evidence/--selector` 互斥。
+- **新增判据（不动脚本）**：动效类问题必须在帧序列上看，至少含 1/3、1/2、2/3 三个时刻——`--frames` 早已具备取帧能力，缺的一直是这条判据本身；写进 `geometry-edges.md` §四。
+- **新增护栏（`scripts/markup_integrity.py`）**：改动前后比对选择器集合，消失的必须为 0。来由是一次批量替换把四条 `#stage{position:fixed…}` 连选择器一起吃掉，构建和单测全绿、页面照样渲染，只有样式悄悄没了。`@media` 里的规则算数，`@keyframes` 的停点不算。
+- **接线**：`references/index.md` D 组登记两行；SKILL.md `allowed-tools` 加两件、判据表加两行（17→19 行）；CI 离线组加两件（16→18）、README×2 回归命令串同步（19→21 件）。
+- **已知边界**：CSS `background-image` 被拉伸量不出来（DOM 里没有 canvas/img），只能靠截图比对；百分比圆角跳过不猜；`--rotate` 只在 Chromium 上验过，Safari 的 `orientationchange` 常慢一拍，判据取落定后状态，允许「晚一拍修好」通过。
+- **验收**：`test_edge_audit`（5 项，含变异闸）、`test_markup_integrity`（4 项）、`test_take_shots` 两条 `--rotate` 用例（真浏览器）全绿；`--rotate` 桩页与对照组实测：不重画的 canvas 报「位图 390×200，盒子 844×200」、`50vw` 的定宽元素报「差 227px」，会重画的对照组三段几何一致。
+
+## 未发版｜2026-12-01 间距卷补「留白层级三档」判据：留白的判据是分档，不是数量
+
+- **来由**：读私信视频 `BV1kosf6vEFW`《设计干货：留白越多越高级？真正决定质感的是层级》（Pixso协同设计，中文 AI 字幕 32 段直取）。核心判断：页面拥挤时第一反应是把间距整体加大，可所有东西离得一样远，眼睛仍分不清谁和谁是一组——**留白的判据不是「有多少」，是「有没有层级」**。
+- **新增判据**：`references/01-design-tokens-and-foundations-2.md` §五 间距下加「留白层级三档」：① 三档按范围分——**组件内**（标题与说明、图文关系，最小）＜ **组件间**（卡片之间，更宽，每块才能被单独看见）＜ **区块间**（不同内容区之间，最大），**越往外留白越大**；② **整页同一数值 ⇒ 不过**（视频案例：间距全是 12，只整体加大不分层，问题不变）；③ **落地两步**——先把现有间距全部标出来、确认每处属于哪档，再按三档分别设置后前后对比，**内容一个不少、页面明显更清楚才算过**；④ 层级拉开足够时**区块间可省分割线**（间距本身就是分隔）。
+- **边界**：⛔ 只把间距调大不等于分层；判据是档位关系（内＜间＜区），不是距离绝对值。既有 space-1～space-12 令牌表与「组内紧于组间」原句不动。
+- **未动**：既有间距令牌与数值、字阶判据、SKILL.md 正文、scripts 与 tests。
+- **验收**：太玉洞 `check_limits.py skills/浮龟Vudgio` RC=0（新卷 65 行）；`selftest.py` PASS；离线测试子集（refs_toc／refs_auth／ci_coverage／check_contrast／audit_palette／emit_tokens）37 项全绿。
+
 ## 未发版｜2026-11-30 新增卷「渲染成本判据」：好看要付多少，先量再优化
 
 - **来由**：读 Obsidian Prism（`RMvdesi/obsidian-prism`）的 rim 画布与性能闸，学到的不是画法而是**代价纪律**：`min(devicePixelRatio, 1.5)` 封顶、离屏即停 rAF、渐变按 key 缓存、渲循环只画 canvas 不写 CSS。回头照它量天明渡的外晕，结论反了——CSS 外晕在 dpr2、40 卡同帧重绘下仍锁 60fps，开关两侧不可分。

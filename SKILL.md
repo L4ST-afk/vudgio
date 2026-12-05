@@ -3,6 +3,7 @@ name: 浮龟Vudgio
 description: "设计总承包：为网站、App、后台与组件列约束、定判据、求满足解、配图与动效、逐条验收并交付。当用户要设计、重做、改进或评审界面，要比方向与版式，要调排版、间距、动效、配图，或要把玻璃/毛玻璃浮层做对，或要沉淀设计规范与令牌时使用。可直接写页面、组件、动效与设计资产，不接业务逻辑、接口、数据层，也不用于无界面变化的代码整理，或改法已完全明确的日常改动（改文案、调数量、删指定元素、复用现有样式，哪怕带“优化”字样）。"
 allowed-tools:
   - Bash(node *take_shots.mjs*)
+  - Bash(node *edge_audit.js*)
   - Bash(node *curate_media.mjs*)
   - Bash(node *prep_image.mjs*)
   - Bash(node *squircle_path.mjs*)
@@ -13,10 +14,11 @@ allowed-tools:
   - Bash(python3 *motion_audit.py*)
   - Bash(python3 *spring_to_linear.py*)
   - Bash(python3 *measure_reference.py*)
+  - Bash(python3 *markup_integrity.py*)
   - Bash(python3 *glass_audit.py*)
   - Bash(python3 *gate_router.py*)
 metadata:
-  version: "0.39.9+fugu20261130"
+  version: "0.40.0+fugu20261201"
   compatibility: "核心为宿主中立的文本流程，不依赖其他 Skill 或指定模型。可选脚本需要 Python 3.10+ 标准库或 Node 18+；产物仅需现代浏览器；本机地址候选需要对应的本地开发服务器在运行。实际视觉验收需要看图能力；交互验收需要可操作环境；独立评审需要隔离上下文且能看图的执行者。"
 ---
 
@@ -47,7 +49,7 @@ metadata:
 | 层 | 管什么 | 正本 |
 |---|---|---|
 | C 采集 | 约束从哪来、产品事实与分型 | [约束采集](references/sources.md) |
-| D 判据 | 令牌、对比度、组件与排版的可判阈值、字段分层 | [令牌](references/tokens.md)、[质量地板](references/craft-floor.md)、[组件配方](references/build-recipes.md)、[校验时机](references/validation-timing.md)、[排版与收尾](references/type-and-polish.md) |
+| D 判据 | 令牌、对比度、组件与排版的可判阈值、字段分层 | [令牌](references/tokens.md)、[质量地板](references/craft-floor.md)、[组件配方](references/build-recipes.md)、[校验时机](references/validation-timing.md)、[排版与收尾](references/type-and-polish.md)、[提示层信噪比](references/notice-signal.md) |
 | S 求解 | 布局、容器宽度、材质、素材、动效与转接点的满足解库 | [布局与视口](references/layout-and-viewport.md)、[素材](references/media.md)、[动效](references/motion.md)、[滚动约束](references/scroll-narrative.md) |
 | M 手感 | 可中断、速度交接、拖拽连续性、破坏性确认 | [手感](references/interaction-feel.md)、[桌面组件](references/components-motion.md) |
 | V 验收 | 三态结论、派发协议、证据格式 | [评审规则](references/review-rubric.md)、[判据验收者](references/reviewer-manual.md)、[视觉派发](references/visual-review.md) |
@@ -189,7 +191,7 @@ metadata:
 
 涉及「将要执行不可逆动作」的界面，另读 `references/approval-and-consent.md`（待批卡四样、三态、文案）。
 
-每条硬判据都要有程序去查，并且接进 CI；只写在文档里、没有东西去验的判据，只是一句愿望。下面 14 件测试就是兑现（都能离线跑；录屏那件另需浏览器）：
+每条硬判据都要有程序去查，并且接进 CI；只写在文档里、没有东西去验的判据，只是一句愿望。下面 19 件测试就是兑现（都能离线跑；录屏那件另需浏览器）：
 
 | 判据 | 执行器 | 读数 |
 |---|---|---|
@@ -199,12 +201,14 @@ metadata:
 | 动效参数越层（组件里现场挑缓动/时长） | `scripts/motion_audit.py`／`tests/test_motion_audit.py` | 退出码 1＝有发现；`--json` 出标记卡草稿 |
 | 弹簧值域 4–60 与 3s 截断告警 | `scripts/spring_to_linear.py`／`tests/test_spring_to_linear.py` | 3／61 必 rc=2，4／60 必 rc=0 |
 | 裁切审计 | `scripts/clip_audit.js`／`tests/test_clip_audit.py` | `cut === 0` 且无完全隐藏 |
+| 几何边界（圆角不削内容、位图不被拉伸、定宽不抖） | `scripts/edge_audit.js`／`tests/test_edge_audit.py`，转屏序列走 `take_shots.mjs --rotate` | `filletCut === 0`、`canvasMisfit.dw ≤ 1 && dh ≤ 1`、`widthDrift === 0` |
 | 玻璃判据（屏幕 backdrop ≤3、blur ≤12px、不叠玻璃、不动 blur、三层齐、有降级） | `scripts/glass_audit.py`／`tests/test_glass_audit.py` | 退出码 1＝有 E 级 |
 | 参考图测量与横向比例对齐 | `scripts/measure_reference.py`／`tests/test_measure_reference.py` | 测量值与实际几何一致 |
 | 素材筛选与落盘边界 | `scripts/curate_media.mjs`／`tests/test_curate_media.py` | 只收授权源、不写回源站 |
 | 图片预处理 | `scripts/prep_image.mjs`／`tests/test_prep_image.py` | 输出尺寸与请求一致 |
 | 截图取证与检查项 | `scripts/take_shots.mjs`／`tests/test_take_shots.py` | 逐条检查项全绿；浏览器件 |
 | 对比页生成器结构 | `scripts/build_explorer.py`／`tests/test_build_explorer.py` | 页面结构与并排总览成立 |
+| 改动完整性（批量替换吃掉规则） | `scripts/markup_integrity.py`／`tests/test_markup_integrity.py` | 消失的选择器必须为 0 |
 | 工作区边界 | `tests/test_workdir.py` | 过程文件不落正式位置 |
 | 示范页自洽 | `tests/test_demo_page.py` | 内联曲线与令牌一致 |
 | 参考文档的篇幅与目录 | `tests/test_refs_toc.py` | 超过一百行却没有真目录，即报红 |
@@ -262,3 +266,4 @@ cd tests && python3 -m unittest discover
 - 不装依赖、不迁移样式方案、不把 Tailwind 塞进不用它的项目、不用默认色替换既有设计系统。
 - 不为证明「规则被用过」而制造改动；本来就满足就直接说。规则与项目约定冲突时，以项目约定为准，只做提示。
 - 不把设计过程写进用户可见页面：内部推导、判据名、待补状态、开发边界只在交付说明、`DESIGN.md`、`.vudgio/` 台账与代码注释里。
+- **反哺联动**：本轮经验除落本 skill 外，是否还该反哺五落点（禅院塔／教院塔／浮沙言／矮凳桥／华盖心经）或其他专用域 skill——判据、三步动作与「判 0 也要报账」见仓库根 `dia-skills/反哺联动.md`（⛔ 不在本文件复述）。

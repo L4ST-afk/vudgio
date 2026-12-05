@@ -1,0 +1,37 @@
+name: Copilot Setup Steps
+
+# GitHub Copilot coding agent 的环境准备步骤。
+# 规范：文件名与 job 名都必须叫 copilot-setup-steps，Copilot 才会在开工前跑这一份。
+# 本仓的正式回归在 tests.yml；这里只保证「装好运行时、跑得动自检」，不重复全量用例（录屏件需要浏览器，交给 tests.yml 的本机档）。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 运行时自报
+        run: |
+          python3 -V
+          node -v
+
+      - name: 冒烟自检（离线，免凭据）
+        run: python3 scripts/selftest.py

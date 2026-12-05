@@ -19,7 +19,7 @@ cd vudgio
 python3 scripts/selftest.py          # expected: PASS; exit code 0
 ```
 
-The self-check runs offline and needs no credentials. Reading exit codes: `0` = pass, `1` = criterion failed, `2` = usage/input error. For the full regression command (all 17 test modules), see the `tests/` entry under Layout below.
+The self-check runs offline and needs no credentials. Reading exit codes: `0` = pass, `1` = criterion failed, `2` = usage/input error. For the full regression command (all 21 test modules), see the `tests/` entry under Layout below.
 
 An **end-to-end interface design skill** for AI agents: direction → comparison → interface code → imagery → motion → review → delivery. Settle product facts and the surface's mode first, converge on one direction, refine against real screenshots, then have a reviewer who never saw the build process attack it.
 
@@ -41,11 +41,11 @@ It writes pages, components, motion and design assets directly (tokens, icons, p
 
 ## Layout
 
-- `SKILL.md` — positioning, four modes, 13 commands, seven-step flow, delivery gate, index of 61 volumes (volume index in `references/index.md`), size budget
+- `SKILL.md` — positioning, four modes, 13 commands, seven-step flow, delivery gate, index of 64 volumes (volume index in `references/index.md`), size budget
 - `references/` — fifty-odd volumes of specific criteria, loaded per command and per problem, never end to end; new: `routing`, `craft-floor`, `tokens`, `build-recipes`, `type-and-polish`, `interaction-feel`, `review-rubric`
 - `scripts/` — comparison board, screenshots, media curation, image processing, plus `check_contrast.py` (WCAG gate), `emit_tokens.py` (ramp generation and token export), and `spring_to_linear.py` (spring k/c → CSS `linear()` curve, or `--target 200 --overshoot 8` to solve back from the duration you want), `clip_audit.js` (shadow-clipping audit to paste into the browser; gate is `cut === 0`)
 - `demo/` — `index.html` (the self-demo page: three motions, a hard-edged switch, a reduce-motion toggle) plus `motion-demo.gif` recorded from it
-- `tests/` — `cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q` (19 modules; `test_take_shots` needs a local browser and is the slow one)
+- `tests/` — `cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_edge_audit test_markup_integrity test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q` (21 modules; `test_take_shots` needs a local browser and is the slow one)
 
 ## Seeing the motion
 
