@@ -103,7 +103,16 @@ def compare(before: str, after: str) -> dict:
     }
 
 
+def _force_utf8() -> None:
+    """Windows 控制台默认 GBK，`⛔`／`→` 编码失败会让 print 直接抛异常、stdout 变空。
+    同 audit_palette.py／check_contrast.py 的口径：先换流编码，再谈输出内容。"""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8()
     ap = argparse.ArgumentParser(description="选择器集合比对：改动后不许少规则")
     ap.add_argument("--before", required=True, help="改动前文件（git show HEAD:path > /tmp/before.html）")
     ap.add_argument("--after", required=True, help="改动后文件")
