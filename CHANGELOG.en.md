@@ -2,7 +2,7 @@
 
 ## Unreleased · 2026-11-27 — The render gate gains a router: no browser, static tier
 
-> Basis: voyage card github-mirror-skills-refit-p1 — structural-analogy survey and graceful-degradation refit (2026-11-27).
+> Basis: one task card's — structural-analogy survey and graceful-degradation refit (2026-11-27).
 
 - **Gap**: the mechanical gate had two tiers — `take_shots.mjs` opens a real browser and measures what is actually on screen, while `glass_audit.py` / `motion_audit.py` read source and measure the declarations themselves. There was no router between them: with no browser the render tier simply failed to start, and the static tier was never picked up automatically.
 - **New `scripts/gate_router.py`**: probes `node` plus a browser (`CHROME_PATH` → platform defaults → PATH, the same order as `findChrome()`). Both present → render tier; either missing → static tier, with one line in the report saying "enhancement not enabled: missing X" and the five `RENDER_ONLY` items listed one by one under `lost`.
