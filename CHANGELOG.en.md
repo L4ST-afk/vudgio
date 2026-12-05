@@ -1,6 +1,6 @@
 # Vudgio · Change Log (English)
 
-> This log records date sections per push batch; a dated section is the state of main at that time.
+> This repo carries no separate version number; see the README for the current main state. This log records date sections per push batch; a dated section is the state of main at that time.
 
 ## 2026-11-27
 
