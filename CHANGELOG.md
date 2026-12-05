@@ -7,7 +7,7 @@
 - **挂接**：`SKILL.md` D 判据行、`references/index.md` D 组、`agent-interaction.md` 第六节前留指针；两份 README 卷数 63→64。同族判据指回通用工程侧的对应条目。
 - **未发版**：不动 `metadata.version`，与本节其余未发版条目一同等发版时统一升。
 
-## 未发版｜2026-12-04 旁证记账（`realm-lingering-photo-p1`）：留白判据本地已有，本轮未动任何卷
+## 未发版｜2026-12-04 旁证记账（一次旁证）：留白判据本地已有，本轮未动任何卷
 
 - **来由**：2026-12-01 一段个人审美随感（**非文论正本**），卡面把它列为**旁证**（F 组），⛔ 不作主落点。
   四面账、六候选差集与冲突裁决的正文唯一在库内评审档。
@@ -27,7 +27,7 @@
 
 - **来由**：读 `tyrchen/chime`（本地 clone 2026-12-01 拉取，2026-12-02 实读 README 与目录清单，双许可 `MIT OR Apache-2.0`）。这个仓最值钱的不是 13ms 的拼音解码，而是四条工程纪律：快路径不许等慢路径、精排只在合法候选里做、剪层后必须重测、参数包按场景路由且判据本体不动。
 - **新增卷（`references/chime-ime-logic-concepts.md`）**：四条各一节，统一四段（外部机制／本 skill 哪条判据吸收／怎么判自己算做到／不适用边界），落点全部挂到既有物——主流程第 5–7 步、`04-touch-inputs-and-soft-keyboard.md` §三 字段类型表、`scripts/edge_audit.js` 的 `widthDrift`／`canvasMisfit`、`scripts/audit_palette.py` 角色色与 waivers、`scripts/emit_tokens.py` 令牌档位、`check_limits.py`／`selftest.py` 读数。
-- **新增研判账（`internal-reviews/chime-ime-logic-p1.md`）**：记素材来源与「真读到什么／没读什么」，并留下四条否决（语音链路、束搜索算法细节、`.chimesync` 同步、拷上游源码），否决理由写明归属越界。
+- **新增研判账（内部研判账，不随本仓发布）**：记素材来源与「真读到什么／没读什么」，并留下四条否决（语音链路、束搜索算法细节、`.chimesync` 同步、拷上游源码），否决理由写明归属越界。
 - **本地登记**：`references/index.md` D 判据组加一行，说明读取时机。
 - **未动**：`SKILL.md` 正文与 `allowed-tools`、`scripts/`、`assets/`、既有各卷判据。
 - **已知边界**：本卷只落文档、不改界面，四条落点判据尚未在真实页面取证（记「证据不足」，⛔ 不写成「过」）；`p50 = 13.1 ms` 等读数引自上游 README，未复测。
@@ -115,7 +115,7 @@
 
 ## 未发版｜2026-11-27 渲染闸加路由：没浏览器就退静态档
 
-> 依据：航卡 github-mirror-skills-refit-p1 的同构调研与优雅降级优化（2026-11-27）。
+> 依据：一张卡的同构调研与优雅降级优化（2026-11-27）。
 
 - **缺口**：机判闸分两档——`take_shots.mjs` 真开浏览器量屏幕上的东西，`glass_audit.py` / `motion_audit.py` 只读源码量声明。此前两档之间没有路由：没有浏览器时渲染档直接起不来，静态档也不会被自动接上。
 - **新增 `scripts/gate_router.py`**：探测 `node` + 浏览器（`CHROME_PATH` → 平台默认路径 → PATH，与 `findChrome()` 同口径）。都在 → 走渲染档；缺一 → 走静态档，报告记一行「增强未启用：缺 X」，并把 `RENDER_ONLY` 五条逐条列进 `lost`。
