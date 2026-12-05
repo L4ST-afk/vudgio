@@ -19,7 +19,7 @@ cd vudgio
 python3 scripts/selftest.py          # 期望 PASS，退出码 0
 ```
 
-自检离线跑、不需要任何凭据。退出码：`0` 通过／`1` 判据不过／`2` 用法或输入错。完整回归命令（17 件测试）见下方「目录」里的 `tests/` 条目。
+自检离线跑、不需要任何凭据。退出码：`0` 通过／`1` 判据不过／`2` 用法或输入错。完整回归命令（21 件测试）见下方「目录」里的 `tests/` 条目。
 
 给 AI Agent 用的**界面设计总承包**：定方向 → 出对比 → 写界面 → 配图 → 动效 → 评 → 交。先定产品事实与这块面的型，收敛到一个方向，按真实画面打磨，最后由没看过制作过程的评审挑问题。
 
@@ -41,11 +41,11 @@ python3 scripts/selftest.py          # 期望 PASS，退出码 0
 
 ## 目录
 
-- `SKILL.md`：定位、四型、13 条命令（含 `gate_router.py` 渲染能力自检）、七步主流程、交付前的检查、61 份参考文档的索引（在 `references/index.md`）、篇幅预算
+- `SKILL.md`：定位、四型、13 条命令（含 `gate_router.py` 渲染能力自检）、七步主流程、交付前的检查、64 份参考文档的索引（在 `references/index.md`）、篇幅预算
 - `references/`：五十余份专项判据，按命令先读几份、按问题顺带查，不要求通读；新增 `routing` / `craft-floor` / `tokens` / `build-recipes` / `type-and-polish` / `interaction-feel` / `review-rubric`
 - `scripts/`：对比页生成、截图、素材检索、图片处理，以及 `check_contrast.py`（WCAG 门）、`emit_tokens.py`（色阶 + 令牌导出）、`spring_to_linear.py`（弹簧 k/c → CSS `linear()` 曲线；也可 `--target 200 --overshoot 8` 从想要的时长反解）、`clip_audit.js`（阴影裁切审计，贴进浏览器执行，判据 `cut === 0`）、`gate_router.py`（判本机能不能渲图：有浏览器走渲染档、没有就退静态档并自报缺哪几件）
 - `demo/`：`index.html`（自我示范页：三处动效、生硬版对照开关、减少动态效果开关）与从它录出来的 `motion-demo.gif`
-- `tests/`：`cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q`（19 件；`test_take_shots` 需本机浏览器，最慢）
+- `tests/`：`cd tests && python3 -m unittest test_check_contrast test_emit_tokens test_audit_palette test_edge_audit test_markup_integrity test_measure_reference test_curate_media test_workdir test_spring_to_linear test_refs_toc test_refs_auth test_demo_page test_squircle_path test_glass_audit test_ci_coverage test_motion_audit test_gate_router test_clip_audit test_build_explorer test_prep_image test_take_shots -q`（21 件；`test_take_shots` 需本机浏览器，最慢）
 
 ## 动效长什么样
 

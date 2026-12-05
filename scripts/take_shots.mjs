@@ -53,6 +53,9 @@ const HELP = `常用命令：
   --crop <x,y,宽,高>   拼图统一缩放后，从每张图左上角起裁同一矩形；全局只写一次，不含标注，超出任一图时报错
   --frames <帧数>       只出 motion[-组名]-sequence.png：均匀取 2–120 帧并标时间，不编码视频；加 --record 才同时出视频
                         默认最多 4 列，--columns 可改；--evidence 配 --frames 也用序列图代替视频
+  --rotate <尺寸,…>     同页转屏：只在同一个页面上连续改窗口尺寸（如 --rotate 390x844,844x390,390x844），
+                        每段截一张并量一次几何，出 rotate.json；多数「转屏后才坏」的问题只能这样复现
+  --rotate-watch <选择器> 配合 --rotate：量这些元素跨段的宽度，差 0 才算过（默认只查 canvas 位图比例）
 
 同一比例并排对照（图片路径有空格时加引号）：
   node scripts/take_shots.mjs --stitch ref.png --match-width 240px --label 参考 --stitch shot.png --match-width 300 --label 当前 --crop "0,0,800,600" --out shots
@@ -377,6 +380,10 @@ if (stitching) {
   }
 }
 if (opt.frames !== undefined && (!/^\d+$/.test(opt.frames) || !Number.isSafeInteger(+opt.frames) || +opt.frames < 2 || +opt.frames > 120)) failUsage(`--frames 需要 2–120 的整数，收到 ${opt.frames}；例如 page.html --record --frames 8`);
+if (opt.rotate !== undefined) {
+  const conflicts = [...["record", "motion", "entry", "evidence"].filter((key) => flags.has(key)).map((key) => "--" + key), ...(opt.frames !== undefined ? ["--frames"] : []), ...(opt.selector ? ["--selector"] : [])];
+  if (conflicts.length) failUsage(`--rotate 不与 ${conflicts.join("、")} 同用：转屏看的是布局重排，录屏/取帧/元素裁切各有自己的时序，同开会互相打架`);
+}
 const captureMotion = flags.has("record") || opt.frames !== undefined;
 if (opt.columns !== undefined && (!/^\d+$/.test(opt.columns) || !Number.isSafeInteger(+opt.columns) || +opt.columns < 1)) failUsage(`--columns 需要正整数，收到 ${opt.columns}；例如 --stitch before.png --stitch after.png --columns 2`);
 if (opt.columns !== undefined && !stitching && opt.frames === undefined) failUsage(`--columns 需要配合 --stitch 或 --frames，收到 --columns ${opt.columns}；例如 page.html --record --frames 8 --columns 4`);
@@ -394,7 +401,7 @@ function deduplicate(values, key, label) {
   if (removed.length) notices.push(`${label} 已去重：${[...new Set(removed)].join("、")}`);
   return unique;
 }
-let groups, sizes, zooms, marks, selector = null;
+let groups, sizes, zooms, rotates = [], marks, selector = null;
 if (opt.selector) {
   const conflicts = [...["full", "record", "motion", "entry", "evidence"].filter((key) => flags.has(key)), ...(opt.frames !== undefined ? ["frames"] : [])];
   if (conflicts.length) failUsage(`--selector 不与 ${conflicts.map((key) => "--" + key).join("、")} 同用`);
@@ -432,6 +439,17 @@ try {
   });
   sizes = deduplicate(sizes, (s) => `${s.w}x${s.h}`, "尺寸");
   zooms = deduplicate(zooms, String, "倍数");
+  rotates = opt.rotate === undefined ? [] : opt.rotate.split(",").map((s) => {
+    const value = ({ desktop: "1440x900", phone: "390x844", mobile: "390x844" })[s.trim()] || s.trim();
+    const m = value.match(/^(\d+)x(\d+)$/);
+    if (!m || +m[1] < 1 || +m[2] < 1) throw new Error(`转屏尺寸不对，收到 ${s}；例如 --rotate 390x844,844x390,390x844`);
+    return { w: +m[1], h: +m[2] };
+  });
+  if (rotates.length === 1) throw new Error(`--rotate 至少要两段，一段等于换个 --size；例如 --rotate 390x844,844x390`);
+  // 不去重：来回转才算转屏（390 → 844 → 390 才测得到「转回来的那一次」），
+  // 首尾同尺寸是推荐写法，不是笔误。
+  if (rotates.length > 1 && (rotates[0].w !== rotates.at(-1).w || rotates[0].h !== rotates.at(-1).h)) notices.push(`--rotate 首尾尺寸不同（${rotates[0].w}x${rotates[0].h} → ${rotates.at(-1).w}x${rotates.at(-1).h}），测不到转回来的那一次；推荐首尾相同`);
+  if (opt["rotate-watch"] !== undefined && !rotates.length) throw new Error(`--rotate-watch 要配 --rotate 用；例如 --rotate 390x844,844x390 --rotate-watch "#ui"`);
   for (const key of ["hold", "wait"]) if (!/^\d+(?:\.\d+)?$/.test(opt[key])) throw new Error(`--${key} 需要毫秒数，收到 ${opt[key]}；例如 --${key} 1000`);
   if (opt["timeout-scale"] !== undefined && (!Number.isFinite(Number(opt["timeout-scale"])) || Number(opt["timeout-scale"]) < 1)) throw new Error(`超时倍数不对，收到 ${opt["timeout-scale"]}；例如 --timeout-scale 2`);
   marks = (opt.mark ? splitOutside(opt.mark) : []).map((s, i) => {
@@ -453,7 +471,7 @@ if (refImage && !existsSync(refImage)) fail(`找不到参考图：${opt.compare}
 if (refImage && !/\.(png|jpe?g|webp)$/i.test(refImage)) fail("--compare 只接受 png、jpg 或 webp");
 if (refImage && (captureMotion || flags.has("evidence"))) failUsage("--compare 用在截图上，不和 --record、--frames 或 --evidence 一起用；例如 --compare ref.png");
 if (flags.has("dry-run")) {
-  console.log(JSON.stringify({ target, ...(targets.length > 1 ? { targets: targets.map((t) => t.target) } : {}), selector, options: opt, flags: [...flags], sizes, zooms, states, groups, marks, notices, ...(stitching ? { stitch: stitchInputs } : {}) }, null, 2));
+  console.log(JSON.stringify({ target, ...(targets.length > 1 ? { targets: targets.map((t) => t.target) } : {}), selector, options: opt, flags: [...flags], sizes, zooms, rotates, states, groups, marks, notices, ...(stitching ? { stitch: stitchInputs } : {}) }, null, 2));
   process.exit(0);
 }
 // A small supervisor preserves the complete invocation and gives every run fresh state.
@@ -1992,6 +2010,79 @@ async function captureBatch(selectedStates, selectedZooms, selectedGroups, useMa
     }
   }
 }
+// ── 同页转屏序列（--rotate）────────────────────────────────────────────────
+// 为什么要同一个页面：captureBatch 对每个尺寸都 prepare() → 重开页面，等于每段都是「刚打开
+// 一个新窗口」，窗口尺寸从来没过过变化，resize / orientationchange 的处理跑不到。
+// 真实用户是一路转过来的，所以只在同一页上连续改 metrics 才有意义：
+//   ① 每段截一张图（视觉证据）；
+//   ② 每段量一次 canvas 位图 vs 盒子（转屏后最经典的是位图不重画，被 CSS 拉满）；
+//   ③ 每段量一次 --rotate-watch 指定的元素宽度（定宽的东西不该随屏宽变）。
+// 后两条的判据实现在 edge_audit.js，此处只负责采样，不另写一份。
+const rotateLog = [];
+const describeNode = (node) => (node.id ? `#${node.id}` : node.cls ? `.${node.cls.trim().split(/\s+/)[0]}` : node.kind);
+async function rotateBatch() {
+  const edge = (await import("./edge_audit.js")).default;
+  const watchSpec = opt["rotate-watch"] ? parseSelector(opt["rotate-watch"]) : null;
+  if (watchSpec && watchSpec.kind !== "css") failUsage(`--rotate-watch 只收 CSS 选择器，收到 ${opt["rotate-watch"]}；例如 --rotate 390x844,844x390 --rotate-watch "#ui"`);
+  const watch = watchSpec ? watchSpec.value : "";
+  for (const zoom of zooms) for (const stateIndex of states.map((_, i) => i)) for (const group of (groups.length ? groups : [{ id: "", reportName: "", steps: [] }])) {
+    const base = [candidatePrefix(), batchMode ? activeTarget.name : "", stateIds[stateIndex] === "page" ? "" : stateIds[stateIndex], group.id, "rotate", zoom !== 1 ? `@${zoom}x` : ""].filter(Boolean).join("-");
+    const sample = { file: `${base}.json`, state: states[stateIndex], zoom, ...(group.reportName ? { group: group.reportName } : {}), frames: [], issues: [] };
+    // 先在首段尺寸下把页面开好，之后只改 metrics，不再导航。
+    await setViewport(rotates[0].w, rotates[0].h, zoom);
+    await open(withState(states[stateIndex]));
+    await settleAnimations(600);
+    await runSteps(group.steps);
+    for (const [index, step] of rotates.entries()) {
+      const name = `${base}-${index + 1}-${step.w}x${step.h}`;
+      const file = join(out, `${name}.png`);
+      const meta = { state: states[stateIndex], size: `${step.w}x${step.h}`, zoom, ...(group.reportName ? { group: group.reportName } : {}) };
+      if (index > 0) {
+        await setViewport(step.w, step.h, zoom);
+        // 两拍 rAF + 120ms：让 resize 处理跑完。真机上 orientationchange 还会慢一拍，
+        // 所以这里允许「晚一拍才修好」的实现通过——判据只看落定后的状态。
+        await evaluate(`new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))`);
+        await sleep(120);
+      }
+      let shot = null;
+      try { shot = basename(await screenshot(file, flags.has("full"), null)); lines.push(shot); }
+      catch (error) { sample.issues.push(`截图失败：${error.message}`); lines.push(`${name}.png  ⚠ 失败：${error.message}`); process.exitCode = 1; }
+      report.push({ file: `${name}.png`, ...meta, ...(shot ? {} : { failed: true }), issues: [] });
+      const geometry = await evaluate(`(() => {
+        const nodes = [...document.querySelectorAll("canvas")].map((el) => ({
+          kind: "canvas", id: el.id || "", cls: String(el.className || ""),
+          bitmap: [el.width || 0, el.height || 0], box: [el.clientWidth || 0, el.clientHeight || 0],
+        }));
+        const watched = ${JSON.stringify(watch)} ? [...document.querySelectorAll(${JSON.stringify(watch)})].map((el) => ({
+          kind: "watch", id: el.id || "", cls: String(el.className || ""),
+          width: el.getBoundingClientRect().width,
+        })) : [];
+        return { dpr: devicePixelRatio, nodes: nodes.concat(watched.map((n) => ({ ...n, width: Math.round(n.width * 100) / 100 }))) };
+      })()`);
+      for (const node of geometry.nodes) {
+        if (node.kind !== "canvas") continue;
+        const misfit = edge.canvasMisfit(node.bitmap[0], node.bitmap[1], node.box[0], node.box[1], geometry.dpr);
+        if (misfit.stretched) sample.issues.push(`位图被拉伸 ${describeNode(node)}：位图 ${node.bitmap.join("×")}，盒子 ${node.box.join("×")} × dpr ${geometry.dpr}`);
+      }
+      sample.frames.push({ size: `${step.w}x${step.h}`, file: `${name}.png`, dpr: geometry.dpr, nodes: geometry.nodes });
+    }
+    // 定宽判据：watch 元素在任意一段与首段的宽度差必须为 0。
+    if (watch) {
+      const first = sample.frames[0]?.nodes.filter((n) => n.kind === "watch") || [];
+      for (const [index, frame] of sample.frames.entries()) {
+        const row = frame.nodes.filter((n) => n.kind === "watch");
+        for (const [slot, node] of row.entries()) {
+          const drift = edge.widthDrift(first[slot]?.width, node.width);
+          if (drift > 0) sample.issues.push(`定宽抖动 ${describeNode(node)}[${slot + 1}]：第 ${index + 1} 段 ${node.width}px，首段 ${first[slot]?.width}px，差 ${drift}px`);
+        }
+      }
+    }
+    rotateLog.push(sample);
+    if (sample.issues.length) { lines.push(`转屏 ${base}：⛔ ${sample.issues.join("；")}`); process.exitCode = 1; }
+    else lines.push(`转屏 ${base}：${sample.frames.length} 段几何一致`);
+  }
+  writeFileSync(join(out, "rotate.json"), JSON.stringify(rotateLog, null, 2));
+}
 async function motionBatch() {
   for (const group of groups.length ? groups : [{ id: "", reportName: "", steps: [] }]) {
     const file = `${candidatePrefix() ? candidatePrefix() + "-" : ""}motion-probe${group.id ? "-" + group.id : ""}`;
@@ -2024,6 +2115,7 @@ progressTotal = evidence
   ? (suppliedOptions.has("zoom") ? shotCount(states.length, zooms.length, 1, batchMask, states.length > 1) : shotCount(states.length, 1, 1, batchMask, states.length > 1) + shotCount(1, 1, 1, flags.has("mask"), false)) + Math.max(1, groups.length) + 1 + groups.length
   : (flags.has("motion") ? Math.max(1, groups.length) : 0) + (captureMotion ? zooms.length * Math.max(1, groups.length) : shotCount(states.length, zooms.length, Math.max(1, groups.length), flags.has("mask"), flags.has("sheet")));
 progressTotal = progressTotal * Math.max(1, targets.length) + Number(autoSheet);
+if (rotates.length) progressTotal = rotates.length * zooms.length * states.length * Math.max(1, groups.length) * Math.max(1, targets.length);
 try {
   if (stitching) {
     progressTotal = 1;
@@ -2049,6 +2141,8 @@ try {
         while (groups.some((g) => g.id === entryId)) entryId += "-appearance";
         await recording({ id: entryId, reportName: entryId, steps: [] }, true, 1);
         for (const group of groups) await recording(group, false, 1);
+      } else if (rotates.length) {
+        await rotateBatch();
       } else {
         if (flags.has("motion")) await motionBatch();
         if (captureMotion) {

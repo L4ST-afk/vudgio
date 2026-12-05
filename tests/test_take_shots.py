@@ -526,6 +526,45 @@ document.querySelector('#go').onclick = () => show(document.body.dataset.state =
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
+    ROTATE_PAGE = '''<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<style>body{{margin:0}}#lock{{width:136px;height:20px;background:#c33}}
+canvas{{display:block;width:100%;height:200px;background:#123}}</style></head>
+<body><div id="lock"></div><canvas id="c"{attrs}></canvas><script>{script}</script></body></html>'''
+
+    def rotate_probe(self, *, follows, expect):
+        page = self.folder / "rotate.html"
+        page.write_text(self.ROTATE_PAGE.format(
+            attrs='' if follows else ' width="390" height="200"',
+            script=('const c=document.getElementById("c");'
+                    'function fit(){const r=c.getBoundingClientRect();'
+                    'c.width=Math.round(r.width*devicePixelRatio);c.height=Math.round(r.height*devicePixelRatio);}'
+                    'addEventListener("resize",fit);fit();') if follows else '',
+        ), encoding="utf-8")
+        output = self.folder / "rotate"
+        result = subprocess.run([NODE, str(SCRIPT), str(page), "--out", str(output), "--no-sheet",
+                                 "--rotate", "390x844,844x390,390x844", "--rotate-watch", "#lock"],
+                                cwd=ROOT, env=self.env, capture_output=True, text=True, timeout=120, encoding="utf-8")
+        self.assertEqual(result.returncode, expect, result.stdout + result.stderr)
+        return json.loads((output / "rotate.json").read_text(encoding="utf-8")), result
+
+    def test_rotate_sequence_reuses_one_page_and_flags_stretched_bitmap(self):
+        """转屏序列必须同页连转三次（首尾同尺寸不去重）；canvas 不跟着重画 ⇒ 必须报位图拉伸。"""
+        log, result = self.rotate_probe(follows=False, expect=1)
+        self.assertEqual([frame["size"] for frame in log[0]["frames"]],
+                         ["390x844", "844x390", "390x844"], "三段都要在，首尾同尺寸不能被去重")
+        self.assert_artifacts(self.folder / "rotate", ["rotate-1-390x844.png", "rotate-2-844x390.png", "rotate-3-390x844.png"])
+        self.assertTrue(any("位图被拉伸" in issue for issue in log[0]["issues"]), log[0]["issues"])
+        self.assertIn("位图被拉伸", result.stdout)
+        watches = [node["width"] for node in log[0]["frames"][1]["nodes"] if node["kind"] == "watch"]
+        self.assertEqual(watches, [136], "定宽元素不该随屏宽变")
+
+    def test_rotate_sequence_passes_when_canvas_and_lock_hold(self):
+        log, result = self.rotate_probe(follows=True, expect=0)
+        self.assertEqual(log[0]["issues"], [], "跟着重画就不该报问题")
+        self.assertIn("3 段几何一致", result.stdout)
+        self.assertEqual(len(log[0]["frames"]), 3)
+
     def test_selector_crops_first_visible_element_and_scrolls(self):
         import struct
         self.page.write_text('''<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
