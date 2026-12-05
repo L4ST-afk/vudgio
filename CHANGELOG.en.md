@@ -1,6 +1,10 @@
 # Vudgio · Change Log (English)
 
-## Unreleased · 2026-11-27 — The render gate gains a router: no browser, static tier
+> This log records date sections per push batch; a dated section is the state of main at that time.
+
+## 2026-11-27
+
+### Unreleased · 2026-11-27 — The render gate gains a router: no browser, static tier
 
 > Basis: one task card's — structural-analogy survey and graceful-degradation refit (2026-11-27).
 
@@ -45,7 +49,9 @@
 - Routing gains a "when glass is detected" section: any `backdrop-filter`, `blur(...)`, translucent card, frosted overlay or glass panel triggers the gate → fix by criteria → re-run, without asking whether to use glass. Only the four failure modes are fixed (blurry, dropping frames, unreadable, grey mush); the user's design direction stays.
 - The criteria table gains a row, and CI plus both READMEs now list 17 regression modules.
 
-## Unreleased · 2026-11-23 — External code review (scripts)
+## 2026-11-23
+
+### Unreleased · 2026-11-23 — External code review (scripts)
 
 External review (GitHub Copilot CLI, read-only), 0 high / 3 medium / 1 low, all in `scripts/`:
 
