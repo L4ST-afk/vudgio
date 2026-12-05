@@ -475,9 +475,26 @@ document.querySelector('#go').onclick = () => show(document.body.dataset.state =
         self.profile_root.mkdir()
         self.env.update(TMPDIR=str(self.profile_root), TMP=str(self.profile_root), TEMP=str(self.profile_root))
 
+    # Windows runner 上偶发的网络层资源错：Chromium 在临时目录申请缓冲失败，页面还没开始解析就
+    # 返回 net::ERR_NO_BUFFER_SPACE。服务端已经是 127.0.0.1 + Cache-Control: no-store，与被测内容
+    # 无关，属于宿主资源竞争（2 核 runner 上两个浏览器 job 并发）。
+    RESOURCE_FLAKES = ("ERR_NO_BUFFER_SPACE",)
+
+    def run_shots(self, argv):
+        """拍图命令的唯一出口：命中宿主资源错时重跑一次。
+
+        重跑是新进程——新浏览器实例、新随机端口、新临时 profile，等于换了变量；
+        ⛔ 同一进程里原地重试没有意义（同样的资源申请还会失败一次）。
+        """
+        result = subprocess.run(argv, cwd=ROOT, env=self.env,
+                                capture_output=True, text=True, timeout=90, encoding='utf-8')
+        if result.returncode != 0 and any(mark in (result.stdout + result.stderr) for mark in self.RESOURCE_FLAKES):
+            result = subprocess.run(argv, cwd=ROOT, env=self.env,
+                                    capture_output=True, text=True, timeout=90, encoding='utf-8')
+        return result
+
     def shoot(self, output, *args):
-        result = subprocess.run([NODE, str(SCRIPT), str(self.page), "--out", str(output), *args],
-                                cwd=ROOT, env=self.env, capture_output=True, text=True, timeout=90, encoding='utf-8')
+        result = self.run_shots([NODE, str(SCRIPT), str(self.page), "--out", str(output), *args])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
@@ -521,8 +538,7 @@ document.querySelector('#go').onclick = () => show(document.body.dataset.state =
                     self.assertTrue(artifact.read_bytes().startswith(b"\xff\xd8"), name)
 
     def shoot_targets(self, output, targets, *args):
-        result = subprocess.run([NODE, str(SCRIPT), *map(str, targets), '--out', str(output), *args],
-                                cwd=ROOT, env=self.env, capture_output=True, text=True, timeout=90, encoding='utf-8')
+        result = self.run_shots([NODE, str(SCRIPT), *map(str, targets), '--out', str(output), *args])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
